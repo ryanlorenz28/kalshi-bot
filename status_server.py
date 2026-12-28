@@ -40,6 +40,7 @@ def start(state, client, config):
                     "daily_loss_limit":   _config_ref.DAILY_LOSS_LIMIT,
                     "open_positions":     _state_ref.get("open_positions", {}),
                     "paper_trading":      _config_ref.PAPER_TRADING,
+                    "new_bets_paused":    _config_ref.PAUSE_NEW_BUYS,
                     "predictions":        prediction_log.summary(),
                     "waiting_buy_orders": {t: {k: o.get(k) for k in ("outcome", "price", "count", "filled", "expires_ts")}
                                            for t, o in _state_ref.get("resting_orders", {}).items()},

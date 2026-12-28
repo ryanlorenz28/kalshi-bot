@@ -464,6 +464,13 @@ def run_cycle(client, analyzer, logger, config, state):
             maker_orders.cancel_all(client, state, logger, "daily loss limit")
         return
 
+    # Pause: no new buys. A waiting buy that fills would be a new bet, so cancel
+    # those too (a failed cancel stays tracked and is retried next cycle).
+    if config.PAUSE_NEW_BUYS:
+        logger.info("⏸️  New bets are PAUSED — open positions are still managed")
+        if not config.PAPER_TRADING:
+            maker_orders.cancel_all(client, state, logger, "new bets paused")
+
     if not config.PAPER_TRADING:
         remaining = real_money_remaining(state, config)
         logger.info(
@@ -538,6 +545,11 @@ def run_cycle(client, analyzer, logger, config, state):
         if not analysis.get("should_trade"):
             cached_tag = " (cached)" if analysis.get("cached") else ""
             logger.info(f"  ⏭️  Skip: {analysis.get('reason', 'low confidence')}{cached_tag}")
+            time.sleep(config.DELAY_BETWEEN_ANALYSES)
+            continue
+
+        if config.PAUSE_NEW_BUYS:
+            logger.info(f"  ⏸️  Would buy {analysis['outcome_to_buy']}, but new bets are paused")
             time.sleep(config.DELAY_BETWEEN_ANALYSES)
             continue
 
@@ -781,7 +793,8 @@ def main():
         logger.warning("FRED_API_KEY not set — jobs/Fed/GDP/CPI live data will show as unavailable")
 
     mode_str = "LIVE" if not config.PAPER_TRADING else "PAPER"
-    logger.info(f"🚀 Bot started in {mode_str} mode [v2.24 — remember dead positions, stop-loss cooldown]")
+    logger.info(f"🚀 Bot started in {mode_str} mode [v2.25 — pause switch for new bets]")
+    logger.info(f"⏸️  New bets: {'PAUSED' if config.PAUSE_NEW_BUYS else 'on'}")
     logger.info(f"📡 Scanning {config.MARKETS_TO_SCAN} markets every {config.CYCLE_INTERVAL_MINUTES} min")
     if not config.PAPER_TRADING:
         logger.info(f"💵 Real money cap: ${config.REAL_MONEY_LIMIT:.0f}")
