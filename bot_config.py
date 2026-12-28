@@ -23,6 +23,12 @@ class BotConfig:
     PAPER_TRADING          = False        # ← flipped to live
     PAPER_STARTING_BALANCE = 1000.00     # used only when fully paper trading
 
+    # ─── PAUSE NEW BETS ───────────────────────────────────────
+    # True = no new buys, and the bot's waiting buy orders are canceled.
+    # Open positions are still managed (take-profit, stop-loss, settlement) and
+    # Claude's predictions are still logged and scored. Set False to resume.
+    PAUSE_NEW_BUYS         = True         # paused Dec 28, 2026 (Ryan)
+
     # ─── LIVE TRADING SAFETY LIMITS ───────────────────────────
     REAL_MONEY_LIMIT        = 450.00     # updated to reflect actual open position exposure
     TOTAL_EXPOSURE_LIMIT    = 500.00     # absolute hard stop — bot stops trading at this total
